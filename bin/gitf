@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GITF_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# shellcheck source=../lib/common.sh
+source "$GITF_ROOT/lib/common.sh"
+# shellcheck source=../lib/fork.sh
+source "$GITF_ROOT/lib/fork.sh"
+# shellcheck source=../lib/sync.sh
+source "$GITF_ROOT/lib/sync.sh"
+
+gitf_usage() {
+  cat <<'EOF'
+Usage: gitf <command> [options]
+
+Commands:
+  fork <repo-url>   Clone a repo and push it to a new private repo of yours.
+  sync              Fetch/rebase/push a gitf-managed clone against upstream.
+
+Run 'gitf <command> --help' for command-specific options.
+EOF
+}
+
+main() {
+  local cmd="${1:-}"
+  [[ -n "$cmd" ]] || { gitf_usage; exit 1; }
+  shift || true
+
+  case "$cmd" in
+    fork) gitf_fork_main "$@" ;;
+    sync) gitf_sync_main "$@" ;;
+    -h|--help|help) gitf_usage ;;
+    *) gitf_die "unknown command '$cmd'. See 'gitf --help'." ;;
+  esac
+}
+
+main "$@"
